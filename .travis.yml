@@ -1,13 +1,24 @@
 language: go
 
+go_import_path: github.com/Masterminds/goutils
+
 go:
-  - 1.6
-  - 1.7
+  - 1.6.4
+  - 1.7.6
   - 1.8
-  - tip
+  - "1.11"
+
+# travis-build no longer relocates the checkout to go_import_path; pre-module
+# Go (1.6-1.8) needs the package inside GOPATH, so link it there.
+before_install:
+  - mkdir -p "$GOPATH/src/github.com/Masterminds"
+  - ln -sfn "$TRAVIS_BUILD_DIR" "$GOPATH/src/github.com/Masterminds/goutils"
+
+install:
+  - cd "$GOPATH/src/github.com/Masterminds/goutils" && go get -v -t ./...
 
 script:
-  - go test -v
+  - cd "$GOPATH/src/github.com/Masterminds/goutils" && go test -v
 
 notifications:
   webhooks:
